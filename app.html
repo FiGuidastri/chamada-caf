@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apontamento de Producao</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="page-shell" id="appShell">
+    <div class="app-topbar">
+      <div class="amb-top-pill">
+        <span>Apontamento</span>
+        <img src="./assets/LOGO REDUZIDO.png" alt="">
+      </div>
+      <nav class="app-nav" aria-label="Navegacao principal">
+        <button class="app-nav-button is-active" type="button" data-view-target="apontamento">Apontamento</button>
+        <button class="app-nav-button" type="button" data-view-target="cadastros">Cadastros</button>
+        <button class="app-nav-button" type="button" data-view-target="usuarios">Usuarios</button>
+        <button class="app-nav-button" type="button" data-view-target="relatorios">Relatorios</button>
+        <button class="app-nav-button" type="button" data-view-target="grafico">Grafico</button>
+      </nav>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Alternar tema" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-text">Dark</span>
+      </button>
+    </div>
+
+    <header class="hero">
+      <div class="brand-row">
+        <img class="app-logo" src="./assets/LOGO GRUPO AMB 1.png" alt="Grupo AMB">
+        <div class="brand-copy">
+          <small>Chamada Produção</small>
+          <h1>Apontamento de chamada</h1>
+          <p>Preencha a data, escolha a celula e o segmento para montar a tabela de apontamento de forma automatica.</p>
+        </div>
+        <div class="session-badge">
+          <small>Usuario conectado</small>
+          <strong id="sessionUserLabel">Nao autenticado</strong>
+          <button
+            class="floating-logout-button"
+            type="button"
+            id="floatingChangePasswordButton"
+            hidden
+          >
+            Trocar senha
+          </button>
+          <button
+            class="floating-logout-button"
+            type="button"
+            id="floatingLogoutButton"
+            onclick="window.handleLogoutButtonClick && window.handleLogoutButtonClick()"
+            hidden
+          >
+            Sair da conta
+          </button>
+        </div>
+      </div>
+  
+    </header>
+
+    <main class="content-grid">
+      <section class="panel app-view" data-view="apontamento">
+        <div class="panel-header">
+          <div>
+            <h2>Dados do apontamento</h2>
+            <p>Selecione as informacoes principais antes de preencher a tabela.</p>
+          </div>
+          <div class="badge">Estrutura inicial pronta</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field" id="dataApontamentoField">
+            <label for="dataApontamento">Data do apontamento</label>
+            <input type="date" id="dataApontamento">
+            <div class="field-message" id="dataApontamentoMensagem" hidden></div>
+            <span>Escolha a data em que o apontamento sera registrado.</span>
+          </div>
+
+          <div class="field">
+            <label for="celula">Celula</label>
+            <select id="celula">
+              <option value="">Selecione a celula</option>
+              <option value="Celula 1">Celula 1</option>
+              <option value="Celula 2">Celula 2</option>
+              <option value="Celula 3">Celula 3</option>
+              <option value="Celula 4">Celula 4</option>
+              <option value="Celula 5">Celula 5</option>
+              <option value="Celula 6">Celula 6</option>
+              <option value="Celula 7">Celula 7</option>
+              <option value="Celula 8">Celula 8</option>
+              <option value="Celula 9">Celula 9</option>
+              <option value="Acessorio">Acessorio</option>
+              <option value="Máquina Automatica">Máquina Automatica</option>
+              <option value="Revisao/Dobra">Revisao/Dobra</option>
+            </select>
+            <span>Escolha a celula ou setor responsavel pelo apontamento.</span>
+          </div>
+
+          <div class="field" id="segmentoField">
+            <label for="segmento">Segmento</label>
+            <select id="segmento">
+              <option value="">Selecione o segmento</option>
+              <option value="sementes">Sementes</option>
+              <option value="industria">Industria</option>
+              <option value="acucar">Acucar</option>
+            </select>
+            <span>O segmento define quais linhas aparecerao na tabela.</span>
+          </div>
+
+          <div class="field">
+            <label for="responsavelDisplay">Responsavel</label>
+            <input type="text" id="responsavelDisplay" readonly>
+            <span>Esse campo vem da conta logada e nao pode ser alterado.</span>
+          </div>
+
+        </div>
+
+        <div class="summary-cards">
+          <div class="summary-card">
+            <strong>Data selecionada</strong>
+            <span id="resumoData">Nenhuma data definida</span>
+          </div>
+          <div class="summary-card">
+            <strong>Celula ativa</strong>
+            <span id="resumoCelula">Nenhuma celula selecionada</span>
+          </div>
+          <div class="summary-card">
+            <strong>Segmento</strong>
+            <span id="resumoSegmento">Nenhum segmento selecionado</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel app-view" data-view="cadastros" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Atualizar cadastros</h2>
+            <p>Cole os dados copiados da planilha de colaboradores e revise as mudancas antes de gravar.</p>
+          </div>
+          <div class="badge" id="cadastroImportBadge"></div>
+        </div>
+
+        <div class="cadastro-update-layout">
+          <aside class="cadastro-update-aside">
+            <strong>Sequencia esperada</strong>
+            <ol>
+              <li>COD FUNC</li>
+              <li>COLABORADOR</li>
+              <li>EMPRESA</li>
+              <li>ADMISSAO</li>
+              <li>DEMISSAO</li>
+              <li>STATUS</li>
+              <li>UNIDADE</li>
+              <li>TURNO</li>
+              <li>DEPARTAMENTO</li>
+              <li>SECAO</li>
+              <li>CARGO NO REGISTRO</li>
+              <li>DATA DE NASCIMENTO</li>
+              <li>IDADE</li>
+              <li>SEXO</li>
+              <li>FAIXA ETARIA</li>
+              <li>MES DE ANIVERSARIO</li>
+            </ol>
+          </aside>
+
+          <div class="import-area">
+            <div class="field">
+              <label for="cadastroImportFile">Arquivo CSV da planilha original</label>
+              <input type="file" id="cadastroImportFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+              <span>Selecione o CSV exportado da planilha. O sistema prepara a pre-visualizacao automaticamente.</span>
+            </div>
+
+            <div class="field">
+            <label for="cadastroImportText">Ou cole os dados</label>
+            <textarea id="cadastroImportText" rows="9" spellcheck="false" placeholder="Cole aqui as colunas COD FUNC, COLABORADOR, EMPRESA, ADMISSÃO..."></textarea>
+            <span>Use Ctrl+C na planilha original e Ctrl+V aqui. A primeira linha pode ser o cabeçalho.</span>
+            </div>
+
+          <div class="import-actions">
+            <button class="btn btn-secondary" type="button" id="previewCadastroImport">Pre-visualizar</button>
+            <button class="btn btn-secondary" type="button" id="clearCadastroImport">Limpar</button>
+            <button class="btn btn-primary" type="button" id="confirmCadastroImport">Confirmar atualizacao</button>
+          </div>
+
+          <div class="import-status" id="cadastroImportStatus">Nenhuma atualizacao preparada.</div>
+          <div class="import-summary" id="cadastroImportSummary" hidden></div>
+          <div class="import-preview" id="cadastroImportPreview" hidden></div>
+          </div>
+        </div>
+
+        <div class="cadastro-directory">
+          <div class="directory-header">
+            <div>
+              <h3>Cadastros salvos</h3>
+              <p>Consulte colaboradores por nome, matricula, status, departamento ou secao.</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="reloadCadastroDirectory">Atualizar lista</button>
+          </div>
+
+          <div class="directory-filters">
+            <input type="search" id="cadastroDirectorySearch" placeholder="Pesquisar nome ou matricula" autocomplete="off">
+            <select id="cadastroDirectoryStatus">
+              <option value="">Todos os status</option>
+            </select>
+            <select id="cadastroDirectoryDepartamento">
+              <option value="">Todos os departamentos</option>
+            </select>
+            <select id="cadastroDirectorySecao">
+              <option value="">Todas as secoes</option>
+            </select>
+          </div>
+
+          <div class="import-status" id="cadastroDirectoryStatusText">Clique em Atualizar lista para carregar os cadastros.</div>
+
+          <div class="report-table-wrap user-table-wrap cadastro-directory-table-wrap">
+            <table class="user-admin-table">
+              <thead>
+                <tr>
+                  <th>Matricula</th>
+                  <th>Nome</th>
+                  <th>Status</th>
+                  <th>Departamento</th>
+                  <th>Secao</th>
+                </tr>
+              </thead>
+              <tbody id="cadastroDirectoryTableBody">
+                <tr>
+                  <td colspan="5">Nenhum cadastro carregado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="metas-admin-area">
+          <div class="metas-admin-header">
+            <div>
+              <h3>Metas dos processos</h3>
+              <p>Edite uma meta existente ou cadastre uma nova usando o mesmo padrao de setor, processo, meta por hora e meta por dia.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="openMetaCreateButton">Nova meta</button>
+          </div>
+
+          <div class="metas-editor-card" id="metaEditorCard" hidden>
+            <div class="metas-editor-header">
+              <strong id="metaEditorTitle">Nova meta</strong>
+            </div>
+
+            <div class="metas-form" aria-label="Formulario de metas dos processos">
+              <input type="text" id="metaSetorInput" placeholder="Setor" autocomplete="off">
+              <input type="text" id="metaProcessoInput" placeholder="Processo" autocomplete="off">
+              <input type="number" id="metaHoraInput" placeholder="Meta/hora" min="0" step="0.1" inputmode="decimal">
+              <input type="number" id="metaDiaInput" placeholder="Meta/dia" min="0" step="0.1" inputmode="decimal">
+              <button class="btn btn-primary" type="button" id="saveMetaButton">Salvar meta</button>
+              <button class="btn btn-secondary" type="button" id="cancelMetaEditButton">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="import-status" id="metasStatus">As metas cadastradas aparecem na calculadora de projecao.</div>
+
+          <div class="metas-search">
+            <input type="search" id="metaSearchInput" placeholder="Pesquisar por setor ou processo" autocomplete="off">
+          </div>
+
+          <div class="user-table-wrap metas-table-wrap">
+            <table class="user-admin-table">
+              <thead>
+                <tr>
+                  <th>Setor</th>
+                  <th>Processo</th>
+                  <th>Meta/hora</th>
+                  <th>Meta/dia</th>
+                  <th>Acoes</th>
+                </tr>
+              </thead>
+              <tbody id="metasTableBody">
+                <tr>
+                  <td colspan="5">Carregando metas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel app-view" data-view="usuarios" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Gestao de usuarios</h2>
+            <p>Crie, edite, desative usuarios e defina as permissoes de acesso.</p>
+          </div>
+          <div class="badge">Acessos</div>
+        </div>
+
+        <div class="user-admin-area">
+          <div class="user-admin-form">
+            <input type="text" id="userAdminUsername" placeholder="Nome do usuario" autocomplete="off">
+            <input type="password" id="userAdminPassword" placeholder="Senha">
+            <select id="userAdminRole">
+              <option value="lider">Lider</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="admin">Admin</option>
+            </select>
+            <button class="btn btn-primary" type="button" id="createUserButton">Criar usuario</button>
+          </div>
+
+          <div class="user-permissions-row" id="createUserPermissions">
+            <strong>Permissoes:</strong>
+            <label><input type="checkbox" value="apontamento" checked> Apontamento</label>
+            <label><input type="checkbox" value="atualizar_ativos"> Atualizar ativos</label>
+            <label><input type="checkbox" value="gestao_usuarios"> Gestao de usuarios</label>
+            <label><input type="checkbox" value="relatorios"> Relatorios</label>
+            <label><input type="checkbox" value="grafico"> Grafico</label>
+          </div>
+
+          <div class="import-status" id="userAdminStatus">Usuarios carregados do banco.</div>
+
+          <div class="user-table-wrap">
+            <table class="user-admin-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Permissoes</th>
+                  <th>Acoes</th>
+                </tr>
+              </thead>
+              <tbody id="userAdminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel app-view" data-view="relatorios" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Relatorios de apontamento</h2>
+            <p>Consulte os registros por data, periodo ou mes e exporte o resultado em CSV.</p>
+          </div>
+          <div class="badge">Relatorios</div>
+        </div>
+
+        <div class="report-area">
+          <div class="report-filter-grid">
+            <div class="field">
+              <label for="reportFilterMode">Filtro</label>
+              <select id="reportFilterMode">
+                <option value="single">Data</option>
+                <option value="range">Periodo</option>
+                <option value="month">Mes</option>
+              </select>
+            </div>
+
+            <div class="field report-filter-field" data-report-field="single">
+              <label for="reportSingleDate">Data</label>
+              <input type="date" id="reportSingleDate">
+            </div>
+
+            <div class="field report-filter-field" data-report-field="range" hidden>
+              <label for="reportStartDate">Inicio</label>
+              <input type="date" id="reportStartDate">
+            </div>
+
+            <div class="field report-filter-field" data-report-field="range" hidden>
+              <label for="reportEndDate">Fim</label>
+              <input type="date" id="reportEndDate">
+            </div>
+
+            <div class="field report-filter-field" data-report-field="month" hidden>
+              <label for="reportMonth">Mes</label>
+              <input type="month" id="reportMonth">
+            </div>
+
+            <div class="field">
+              <label for="reportCelulaFilter">Celula/Setor</label>
+              <select id="reportCelulaFilter">
+                <option value="">Todas</option>
+                <option value="Celula 1">Celula 1</option>
+                <option value="Celula 2">Celula 2</option>
+                <option value="Celula 3">Celula 3</option>
+                <option value="Celula 4">Celula 4</option>
+                <option value="Celula 5">Celula 5</option>
+                <option value="Celula 6">Celula 6</option>
+                <option value="Celula 7">Celula 7</option>
+                <option value="Celula 8">Celula 8</option>
+                <option value="Celula 9">Celula 9</option>
+                <option value="Acessorio">Acessorio</option>
+                <option value="Maquina Automatica">Maquina Automatica</option>
+                <option value="Revisao/Dobra">Revisao/Dobra</option>
+              </select>
+            </div>
+
+            <div class="report-actions">
+              <button class="btn btn-secondary" type="button" id="loadReportButton">Buscar</button>
+              <button class="btn btn-primary" type="button" id="exportReportCsvButton">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div class="import-status" id="reportStatus">Escolha o filtro e clique em Buscar ou Exportar apontamento.</div>
+
+          <div class="report-table-wrap user-table-wrap">
+            <table class="user-admin-table">
+              <thead>
+                <tr id="reportTableHeadRow">
+                  <th>Data</th>
+                  <th>Celula</th>
+                  <th>Setor</th>
+                  <th>Nome</th>
+                  <th>Meta/dia</th>
+                  <th>Producao/dia</th>
+                  <th>Observacao</th>
+                  <th>Responsavel</th>
+                  <th>Acoes</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel app-view" data-view="grafico" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Grafico mensal</h2>
+            <p>Acompanhe quais celulas ou setores tiveram apontamento no periodo selecionado.</p>
+          </div>
+          <div class="badge">Grafico</div>
+        </div>
+
+        <div class="graph-area">
+          <div class="graph-filter-row">
+            <div class="field">
+              <label for="graphFilterMode">Filtro</label>
+              <select id="graphFilterMode">
+                <option value="month">Mes</option>
+                <option value="single">Data</option>
+                <option value="range">Periodo</option>
+              </select>
+            </div>
+
+            <div class="field graph-filter-field" data-graph-field="month">
+              <label for="graphMonth">Mes</label>
+              <input type="month" id="graphMonth">
+            </div>
+
+            <div class="field graph-filter-field" data-graph-field="single" hidden>
+              <label for="graphSingleDate">Data</label>
+              <input type="date" id="graphSingleDate">
+            </div>
+
+            <div class="field graph-filter-field" data-graph-field="range" hidden>
+              <label for="graphStartDate">Inicio</label>
+              <input type="date" id="graphStartDate">
+            </div>
+
+            <div class="field graph-filter-field" data-graph-field="range" hidden>
+              <label for="graphEndDate">Fim</label>
+              <input type="date" id="graphEndDate">
+            </div>
+
+            <div class="field">
+              <label for="graphPointingStatus">Status</label>
+              <select id="graphPointingStatus">
+                <option value="all">Todos</option>
+                <option value="apontado">Apontados</option>
+                <option value="solicitacao">Apontamento de solicitacao</option>
+                <option value="sem_producao">Setor sem producao</option>
+                <option value="nao_apontado">Nao apontados</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary" type="button" id="loadGraphButton">Atualizar</button>
+          </div>
+
+          <div class="graph-legend">
+            <span><i class="graph-dot is-done"></i> Apontado</span>
+            <span><i class="graph-dot is-admin"></i> Apontado pelo admin</span>
+            <span><i class="graph-dot is-no-production"></i> Setor sem producao</span>
+            <span><i class="graph-dot is-overdue"></i> Dia anterior sem apontamento</span>
+            <span><i class="graph-dot is-missing"></i> Sem apontamento</span>
+          </div>
+
+          <div class="import-status" id="graphStatus">Escolha o filtro e clique em Atualizar.</div>
+
+          <div class="graph-hidden-panel" id="graphHiddenItemsPanel" hidden></div>
+
+          <div class="graph-matrix-wrap">
+            <table class="graph-matrix">
+              <thead>
+                <tr id="graphMatrixHeader"></tr>
+              </thead>
+              <tbody id="graphMatrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel app-view" data-view="apontamento">
+        <div class="panel-header">
+          <div>
+            <h2>Tabela de apontamento</h2>
+            <p>A tabela e criada a partir do segmento selecionado e ja fica pronta para preenchimento.</p>
+          </div>
+        </div>
+
+        <div class="history-panel">
+          <div class="history-header">
+            <div>
+              <strong>Historico de preenchimento</strong>
+              <p>O sistema guarda automaticamente apenas o ultimo apontamento desta combinacao.</p>
+            </div>
+          </div>
+          <div class="history-status" id="historyStatus">Nenhum historico salvo para esta combinacao.</div>
+        </div>
+
+        <div id="tableContainer">
+          <div class="empty-state">
+            Selecione um segmento, escolha Acessorio, Máquina Automatica ou use Revisao/Dobra para gerar o apontamento.
+          </div>
+        </div>
+
+        <div class="actions">
+
+          <button class="btn btn-primary" type="button" id="finalizarApontamento">Finalizar apontamento</button>
+          <button class="btn btn-secondary" type="button" id="limparFormulario">Limpar dados</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button
+    class="floating-calculator-button"
+    type="button"
+    id="projectionCalculatorToggle"
+  >
+    Calculadora de projecao
+  </button>
+
+  <div class="projection-calculator" id="projectionCalculator" hidden>
+    <div class="projection-calculator-header" id="projectionCalculatorHeader">
+      <div>
+        <small>Calculadora</small>
+        <h2>Projecao de meta</h2>
+        <p>Escolha o processo, informe as horas e acompanhe a meta do dia.</p>
+      </div>
+      <div class="projection-window-controls">
+        <button class="projection-window-button" type="button" id="projectionCalculatorMinimize" aria-label="Minimizar calculadora">-</button>
+        <button class="projection-window-button" type="button" id="projectionCalculatorClose" aria-label="Fechar calculadora">x</button>
+      </div>
+    </div>
+
+    <div class="projection-summary">
+      <article class="projection-summary-card projection-summary-card-highlight">
+        <strong>Total meta/dia</strong>
+        <span id="projectionMetaTotal">0</span>
+      </article>
+      <article class="projection-summary-card">
+        <strong>Total de horas</strong>
+        <span id="projectionHoursTotal">0.0 / 8.8</span>
+      </article>
+      <article class="projection-summary-card">
+        <strong>Status</strong>
+        <span id="projectionHoursStatus">Informe as horas trabalhadas.</span>
+      </article>
+    </div>
+
+    <div class="projection-table-wrap">
+      <div class="projection-table">
+        <div class="projection-table-head">
+          <span>Processo</span>
+          <span>Meta/hora</span>
+          <span>Horas</span>
+          <span>Meta/dia</span>
+        </div>
+        <div class="projection-table-body" id="projectionTableBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-modal" id="reviewModal" hidden>
+    <div class="review-modal-backdrop" data-close-review="true"></div>
+    <div class="review-modal-card" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <div class="review-modal-header">
+        <div>
+          <small>Confirmacao</small>
+          <h2 id="reviewModalTitle">Revise o apontamento</h2>
+          <p>Confira os dados abaixo antes de enviar.</p>
+        </div>
+        <button class="review-close" type="button" id="reviewCloseButton" aria-label="Fechar revisao">×</button>
+      </div>
+
+      <div class="review-meta" id="reviewMeta"></div>
+      <div class="review-list" id="reviewList"></div>
+
+      <div class="review-actions">
+        <button class="btn btn-secondary" type="button" id="reviewCancelButton">Voltar</button>
+        <button class="btn btn-primary" type="button" id="reviewConfirmButton">Confirmar e enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-modal" id="userEditModal" hidden>
+    <div class="review-modal-backdrop" data-close-user-edit="true"></div>
+    <div class="user-edit-card" role="dialog" aria-modal="true" aria-labelledby="userEditTitle">
+      <div class="review-modal-header">
+        <div>
+          <small>Editar usuario</small>
+          <h2 id="userEditTitle">Editar usuario</h2>
+          <p>Ajuste o perfil, permissoes, status e redefina a senha quando necessario.</p>
+        </div>
+        <button class="review-close" type="button" id="userEditCloseButton" aria-label="Fechar edicao">x</button>
+      </div>
+
+      <div class="user-edit-body">
+        <div class="user-edit-grid">
+          <label class="user-edit-field">
+            <span>Perfil</span>
+            <select id="userEditRole">
+              <option value="lider">Lider</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+
+          <label class="user-edit-field">
+            <span>Redefinir senha</span>
+            <input type="password" id="userEditPassword" placeholder="Nova senha opcional" autocomplete="new-password">
+          </label>
+        </div>
+
+        <div class="user-edit-section">
+          <strong>Permissoes</strong>
+          <div class="user-permissions-row user-permissions-box" id="editUserPermissions">
+            <label><input type="checkbox" value="apontamento"> Apontamento</label>
+            <label><input type="checkbox" value="atualizar_ativos"> Atualizar ativos</label>
+            <label><input type="checkbox" value="gestao_usuarios"> Gestao de usuarios</label>
+            <label><input type="checkbox" value="relatorios"> Relatorios</label>
+            <label><input type="checkbox" value="grafico"> Grafico</label>
+          </div>
+        </div>
+
+        <div class="user-edit-section">
+          <strong>Status da conta</strong>
+          <label class="user-active-row">
+            <input type="checkbox" id="userEditActive">
+            <span>
+              <strong>Usuario ativo</strong>
+              <small>Quando desmarcado, a conta fica bloqueada para login.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="user-edit-actions">
+          <button class="btn btn-secondary" type="button" id="cancelUserEditButton">Cancelar</button>
+          <button class="btn btn-primary" type="button" id="saveUserEditButton">Salvar alteracoes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-modal" id="reportEditModal" hidden>
+    <div class="review-modal-backdrop" data-close-report-edit="true"></div>
+    <div class="user-edit-card report-edit-card" role="dialog" aria-modal="true" aria-labelledby="reportEditTitle">
+      <div class="review-modal-header">
+        <div>
+          <small>Relatorio</small>
+          <h2 id="reportEditTitle">Editar apontamento</h2>
+          <p>Altere os dados da linha selecionada e salve no banco.</p>
+        </div>
+        <button class="review-close" type="button" id="reportEditCloseButton" aria-label="Fechar edicao">x</button>
+      </div>
+
+      <div class="user-edit-body">
+        <div class="report-edit-grid">
+          <label class="user-edit-field">
+            <span>Data</span>
+            <input type="date" id="reportEditData">
+          </label>
+          <label class="user-edit-field">
+            <span>Celula</span>
+            <input type="text" id="reportEditCelula" class="report-suggest-input" data-report-suggest="celula" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="user-edit-field">
+            <span>Setor</span>
+            <input type="text" id="reportEditSetor" class="report-suggest-input" data-report-suggest="setor" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="user-edit-field">
+            <span>Nome</span>
+            <div class="name-field">
+              <input
+                type="text"
+                id="reportEditNome"
+                class="name-suggest-input"
+                autocomplete="off"
+                spellcheck="false"
+                data-valid-name="false"
+              >
+              <span class="name-status-warning" hidden></span>
+            </div>
+          </label>
+          <label class="user-edit-field">
+            <span>Meta/dia</span>
+            <input type="text" id="reportEditMetaDia" autocomplete="off">
+          </label>
+          <label class="user-edit-field">
+            <span>Producao/dia</span>
+            <input type="text" id="reportEditProducaoDia" autocomplete="off">
+          </label>
+          <label class="user-edit-field">
+            <span>Responsavel</span>
+            <input type="text" id="reportEditResponsavel" class="report-suggest-input" data-report-suggest="responsavel" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="user-edit-field report-edit-field-wide">
+            <span>Observacao</span>
+            <input type="text" id="reportEditObservacao" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="user-edit-actions">
+          <button class="btn btn-secondary" type="button" id="cancelReportEditButton">Cancelar</button>
+          <button class="btn btn-primary" type="button" id="saveReportEditButton">Salvar alteracoes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-modal" id="changePasswordModal" hidden>
+    <div class="review-modal-backdrop" data-close-change-password="true"></div>
+    <div class="user-edit-card" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
+      <div class="review-modal-header">
+        <div>
+          <small>Conta</small>
+          <h2 id="changePasswordTitle">Trocar senha</h2>
+          <p>Informe sua senha atual e escolha uma nova senha.</p>
+        </div>
+        <button class="review-close" type="button" id="changePasswordCloseButton" aria-label="Fechar troca de senha">x</button>
+      </div>
+
+      <div class="user-edit-body">
+        <input type="password" id="currentPasswordInput" placeholder="Senha atual" autocomplete="current-password">
+        <input type="password" id="newPasswordInput" placeholder="Nova senha" autocomplete="new-password">
+        <input type="password" id="confirmNewPasswordInput" placeholder="Confirmar nova senha" autocomplete="new-password">
+        <div class="import-status" id="changePasswordStatus">Preencha os campos para alterar sua senha.</div>
+        <button class="btn btn-primary" type="button" id="saveOwnPasswordButton">Salvar nova senha</button>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script src="./js/script.js"></script>
+</body>
+</html>

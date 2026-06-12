@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Chamada</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="auth-shell" id="authScreen">
+    <section class="auth-hero">
+      <div class="auth-brand">
+        <img class="auth-logo" src="./assets/LOGO GRUPO AMB 1.png" alt="Grupo AMB">
+        <div class="auth-brand-copy">
+          <small>Login</small>
+          <h1>Tenha acesso a Chamada Digital.</h1>
+          <p>Faça o apontamento de maneira facíl e prático.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-card-header">
+        <span class="seed-tag">Preencha para abrir</span>
+        <h2>Entrar</h2>
+        <p>Use seu usuario e senha.</p>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">Usuario</label>
+          <input type="text" id="loginEmail" placeholder="Digite seu login" autocomplete="username" required>
+        </div>
+
+
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <div class="password-input-wrap">
+            <input type="text" id="loginPassword" placeholder="Digite sua senha" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" id="loginPasswordToggle" aria-controls="loginPassword" aria-label="Ocultar senha" aria-pressed="true" title="Ocultar senha">
+              <span class="password-toggle-icon password-toggle-icon-visible" aria-hidden="true" hidden>
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+              <span class="password-toggle-icon password-toggle-icon-hidden" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="m2 2 20 20"></path>
+                  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+                  <path d="M9.9 4.2A10.8 10.8 0 0 1 12 4c6.5 0 10 8 10 8a18.4 18.4 0 0 1-3.1 4.4"></path>
+                  <path d="M6.1 6.6A18.4 18.4 0 0 0 2 12s3.5 8 10 8a10.8 10.8 0 0 0 4.2-.8"></path>
+                </svg>
+              </span>
+              <span class="password-toggle-text">Ocultar</span>
+            </button>
+          </div>
+        </div> 
+
+        <div class="auth-actions">
+          <button class="btn btn-primary" type="submit" id="loginSubmit">Entrar no painel</button>
+        </div>
+      </form>
+
+      <div class="auth-status" id="loginStatus">
+        Entre com usuario e senha cadastrados.
+      </div>
+    </section>
+  </div>
+  <script src="./js/login.js"></script>
+</body>
+</html>
