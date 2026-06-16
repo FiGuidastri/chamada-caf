@@ -169,7 +169,7 @@ async function handleLoginSubmit(event) {
 
 loginForm.addEventListener("submit", handleLoginSubmit);
 if (loginPasswordToggle) {
-  setPasswordVisibility(true);
+  setPasswordVisibility(false);
   loginPasswordToggle.addEventListener("click", () => {
     setPasswordVisibility(loginPassword.type === "password");
   });

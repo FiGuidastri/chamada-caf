@@ -21,3 +21,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Artefato de build do deploy (o CI monta o dist/ sozinho)
+deploy/chamada-deploy.zip
+deploy/_pkg/

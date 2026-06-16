@@ -123,6 +123,7 @@ let activeSuggestionInput = null;
 let activeSuggestionIndex = -1;
 let autoSaveTimer = null;
 let logoutInProgress = false;
+let sessionExpiredHandled = false;
 let currentAuthenticatedUser = null;
 let projectionDragState = null;
 
@@ -561,28 +562,73 @@ function getAppSessionToken() {
   return (savedSession?.sessionToken || "").toString();
 }
 
+const SUPABASE_REQUEST_TIMEOUT_MS = 20000;
+
+// Sessao expirada/invalida: limpa o estado local e volta ao login uma unica vez.
+function handleSessionExpired() {
+  if (sessionExpiredHandled || logoutInProgress) {
+    return;
+  }
+  sessionExpiredHandled = true;
+  try {
+    clearStorageKey(AUTH_SESSION_STORAGE_KEY);
+  } catch (error) {
+    /* ignora falha de storage */
+  }
+  window.location.href = LOGIN_PAGE_URL;
+}
+
 async function supabaseRequest(path, options = {}) {
   if (!hasSupabaseConfig()) {
     throw new Error("missing-supabase-config");
   }
 
   const sessionToken = getAppSessionToken();
-  const response = await fetch(`${SUPABASE_REST_URL}/${path}`, {
-    ...options,
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-      ...(sessionToken ? { "x-app-session-token": sessionToken } : {}),
-      ...(options.headers || {})
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), SUPABASE_REQUEST_TIMEOUT_MS);
+
+  let response;
+  let responseText;
+  try {
+    response = await fetch(`${SUPABASE_REST_URL}/${path}`, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        ...(sessionToken ? { "x-app-session-token": sessionToken } : {}),
+        ...(options.headers || {})
+      }
+    });
+    responseText = await response.text();
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      const timeoutError = new Error("request-timeout");
+      timeoutError.details = "request-timeout";
+      throw timeoutError;
     }
-  });
-  const responseText = await response.text();
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
-    const error = new Error(responseText || `supabase-http-${response.status}`);
+    const detail = responseText || "";
+    // So derruba a sessao quando havia token e o servidor recusou por auth/sessao,
+    // nunca por erro de validacao (ex.: senha atual incorreta retorna 400).
+    if (
+      sessionToken &&
+      (response.status === 401 ||
+        response.status === 403 ||
+        detail.includes("permission-denied") ||
+        detail.includes("JWT"))
+    ) {
+      handleSessionExpired();
+    }
+    const error = new Error(detail || `supabase-http-${response.status}`);
     error.status = response.status;
-    error.details = responseText;
+    error.details = detail;
     throw error;
   }
 
@@ -1730,8 +1776,8 @@ async function saveOwnPassword() {
     return;
   }
 
-  if (newPassword.length < 4) {
-    setChangePasswordStatus("A nova senha precisa ter pelo menos 4 caracteres.", "error");
+  if (newPassword.length < 8) {
+    setChangePasswordStatus("A nova senha precisa ter pelo menos 8 caracteres.", "error");
     return;
   }
 
@@ -2987,6 +3033,11 @@ async function createAppUserFromForm() {
     return;
   }
 
+  if (password.length < 8) {
+    setUserAdminStatus("A senha precisa ter pelo menos 8 caracteres.", "error");
+    return;
+  }
+
   createUserButton.disabled = true;
 
   try {
@@ -3325,29 +3376,31 @@ function getFriendlySupabaseError(error) {
     return "Sessao invalida ou expirada. Saia do sistema, entre novamente e tente de novo.";
   }
 
+  if (String(details).includes("request-timeout")) {
+    return "A conexao demorou demais para responder. Verifique sua internet e tente novamente.";
+  }
+
   if (String(details).includes("Failed to fetch")) {
-    return `Nao consegui conectar ao Supabase usando ${SUPABASE_URL}. Confira a Project URL exata em Settings > API.`;
+    return "Sem conexao com o servidor. Verifique sua internet e tente novamente.";
   }
 
   if (String(details).includes("Invalid API key") || String(details).includes("JWT")) {
-    return "A chave do Supabase nao foi aceita. Use a anon public key ou publishable key correta do projeto.";
+    return "Falha de autenticacao com o servidor. Saia e entre novamente.";
   }
 
   if (String(details).includes("row-level security")) {
-    return "O Supabase bloqueou a gravacao por RLS. Libere insert/update para a chave anon ou desative RLS nessas tabelas.";
+    return "Voce nao tem permissao para realizar esta acao.";
   }
 
   if (String(details).includes("Could not find the table")) {
-    return "Tabela nao encontrada no Supabase. Confira se cadastros_colaboradores e importacoes_cadastros foram criadas.";
+    return "Erro de configuracao no servidor. Avise o administrador do sistema.";
   }
 
   if (error?.status === 401 || error?.status === 403) {
-    return "Sem permissao para gravar no Supabase. Confira a chave publicavel e as policies/RLS.";
+    return "Sem permissao para esta acao. Saia e entre novamente se o problema persistir.";
   }
 
-  return compactDetails
-    ? `Nao foi possivel salvar no Supabase. Detalhe: ${compactDetails.slice(0, 420)}`
-    : "Nao foi possivel salvar a atualizacao no Supabase.";
+  return "Nao foi possivel concluir a operacao. Tente novamente; se o problema persistir, avise o administrador.";
 }
 
 function renderCadastroImportPlan(plan) {

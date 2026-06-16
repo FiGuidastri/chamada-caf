@@ -176,7 +176,6 @@ for update
 to anon
 using (true)
 with check (true);
-with check(true)
 
 
 create policy "apontamentos_delete_anon"

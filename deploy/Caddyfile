@@ -1,0 +1,29 @@
+# Caddy — opção recomendada (TLS automático via Let's Encrypt + headers num arquivo só).
+# Troque "chamada.SEU-DOMINIO.com.br" pelo subdomínio real e ajuste o caminho de root.
+#
+# Uso:
+#   1) Aponte o subdomínio (registro A) para o IP do VPS.
+#   2) Copie os arquivos estáticos para /var/www/chamada (veja DEPLOY.md).
+#   3) Cole este bloco no seu Caddyfile (geralmente /etc/caddy/Caddyfile) e rode:
+#        sudo systemctl reload caddy
+#   O Caddy emite e renova o certificado HTTPS sozinho.
+
+chamada.SEU-DOMINIO.com.br {
+    root * /var/www/chamada
+    encode gzip
+    file_server
+
+    # Segurança HTTP — equivalente ao que o Firebase aplicava via firebase.json.
+    header {
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://wsyhwirdldljqzrjyepn.supabase.co; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Strict-Transport-Security "max-age=31536000"
+        -Server
+    }
+
+    # Não cachear o app (HTML/CSS/JS) para evitar servir versão velha após deploy.
+    @app path *.js *.css *.html
+    header @app Cache-Control "no-cache"
+}

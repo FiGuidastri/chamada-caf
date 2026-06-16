@@ -1,0 +1,35 @@
+# .htaccess para o app "Chamada Digital" em servidor cPanel/Apache (EasyApache4).
+# Destino: subpasta caf.grupoamb.app.br/chamada
+#   -> coloque este arquivo (renomeado para ".htaccess") DENTRO da pasta /chamada,
+#      na mesma pasta do index.html (ex.: /home/USUARIO/caf.grupoamb.app.br/chamada/.htaccess).
+#
+# Faz: força HTTPS + aplica os headers de segurança que o Firebase aplicava + no-cache.
+# Requer o módulo mod_headers (vem habilitado por padrão no EasyApache4).
+# Estes headers valem só para as respostas dentro de /chamada — não afetam as outras
+# aplicações sob caf.grupoamb.app.br. (Exceção: HSTS, que é por HOST — veja a nota abaixo.)
+
+# --- Força HTTPS ---
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# --- Headers de segurança (equivalente ao antigo firebase.json) ---
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://wsyhwirdldljqzrjyepn.supabase.co; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+    # HSTS é por HOST inteiro (afeta TODO o caf.grupoamb.app.br, não só /chamada).
+    # Deixado DESLIGADO por padrão para não impactar as outras apps CAF do mesmo host.
+    # Só descomente se TODAS as aplicações sob caf.grupoamb.app.br já forem HTTPS:
+    # Header always set Strict-Transport-Security "max-age=31536000"
+
+    # Não cachear o app (evita servir JS/CSS/HTML velho após atualizar os arquivos).
+    <FilesMatch "\.(js|css|html)$">
+        Header always set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+# --- Não listar o conteúdo dos diretórios ---
+Options -Indexes

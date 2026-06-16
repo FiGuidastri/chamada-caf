@@ -1,0 +1,43 @@
+name: Deploy Chamada (VPS)
+
+# Sincroniza apenas os arquivos do app para /chamada no VPS, via rsync sobre SSH.
+# NÃO mexe na config do Apache (chamada.conf) nem reinicia serviços — isso é um
+# passo manual de root, feito uma única vez (ver deploy/DEPLOY.md, Passo 4).
+
+on:
+  push:
+    branches: [main]            # deploy a cada push na main
+  workflow_dispatch:            # permite rodar manualmente pela aba Actions
+
+concurrency:
+  group: deploy-chamada
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Montar dist/ (somente os arquivos do app)
+        run: |
+          set -euo pipefail
+          mkdir -p dist/js
+          cp index.html app.html dist/
+          cp -r assets css dist/
+          cp js/login.js js/script.js dist/js/
+
+      - name: Configurar chave SSH
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Deploy via rsync para /chamada
+        run: |
+          set -euo pipefail
+          rsync -az --delete \
+            -e "ssh -p ${{ secrets.SSH_PORT }} -i ~/.ssh/id_deploy" \
+            dist/ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}/"
